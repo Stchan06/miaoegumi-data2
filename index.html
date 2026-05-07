@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MiaoEgumi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0f14;--bg2:#13161e;--bg3:#1a1e28;--bg4:#20253200;
+  --border:#ffffff11;--border2:#ffffff1c;
+  --accent:#00e5a0;--accent2:#00b87a;
+  --blue:#4da6ff;--purple:#a78bfa;
+  --red:#ff5c5c;--gold:#ffc85c;
+  --text:#e8ecf0;--text2:#8a909c;--text3:#3e4452;
+  --r:10px;--r2:6px;
+  --font:'Sora',sans-serif;--mono:'DM Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* SHELL */
+.shell{display:flex;min-height:100vh}
+.sidebar{width:210px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.main{flex:1;overflow-x:hidden;min-width:0}
+
+/* SIDEBAR */
+.logo{padding:18px 16px 14px;border-bottom:1px solid var(--border)}
+.logo-title{font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.08em;text-transform:uppercase}
+.logo-sub{font-size:10px;color:var(--text3);margin-top:2px;font-family:var(--mono)}
+.nav-section{padding:10px 8px 4px}
+.nav-label{font-size:9px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;padding:0 8px;margin-bottom:5px}
+.nav-btn{display:flex;align-items:center;gap:8px;width:100%;background:none;border:none;cursor:pointer;color:var(--text2);font-size:12px;font-family:var(--font);padding:7px 10px;border-radius:var(--r2);transition:all .15s;text-align:left}
+.nav-btn:hover{background:var(--bg3);color:var(--text)}
+.nav-btn.active{background:rgba(0,229,160,.1);color:var(--accent);font-weight:600}
+.nav-btn .dot{width:5px;height:5px;border-radius:50%;background:var(--border2);flex-shrink:0}
+.nav-btn.active .dot{background:var(--accent)}
+.nav-btn .cnt{font-size:10px;color:var(--text3);font-family:var(--mono);margin-left:auto}
+.nav-btn.active .cnt{color:var(--accent2)}
+.add-btn-nav{display:flex;align-items:center;gap:6px;width:calc(100% - 16px);margin:4px 8px;background:none;border:1px dashed var(--border2);color:var(--text3);font-size:11px;font-family:var(--font);padding:6px 10px;border-radius:var(--r2);cursor:pointer;transition:all .15s}
+.add-btn-nav:hover{border-color:var(--accent);color:var(--accent)}
+.nav-footer{margin-top:auto;padding:10px 8px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:6px}
+.nav-foot-btn{display:flex;align-items:center;gap:8px;width:100%;background:none;border:1px solid var(--border2);color:var(--text2);font-size:11px;font-family:var(--font);padding:7px 10px;border-radius:var(--r2);cursor:pointer;transition:all .15s}
+.nav-foot-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+/* PAGE */
+.page{display:none;padding:24px 26px 40px}
+.page.active{display:block}
+.ph{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.ph-left{}
+.page-title{font-size:19px;font-weight:700}
+.page-sub{font-size:11px;color:var(--text3);font-family:var(--mono);margin-top:3px}
+.badge-month{background:rgba(0,229,160,.1);border:1px solid rgba(0,229,160,.2);color:var(--accent);font-size:12px;font-weight:600;padding:5px 13px;border-radius:99px}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+.stat{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:13px 15px;position:relative;overflow:hidden}
+.stat::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.stat-a::before{background:linear-gradient(90deg,#a78bfa,transparent)}
+.stat-b::before{background:linear-gradient(90deg,var(--blue),transparent)}
+.stat-c::before{background:linear-gradient(90deg,var(--gold),transparent)}
+.stat-d::before{background:linear-gradient(90deg,var(--accent),transparent)}
+.stat-lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;font-weight:600}
+.stat-val{font-size:20px;font-weight:700;margin-top:5px;font-family:var(--mono)}
+.stat-val.g{color:var(--accent)}
+.stat-val.r{color:var(--red)}
+
+/* CARDS / STEPS */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:14px}
+.card-head{display:flex;align-items:center;gap:10px;padding:13px 16px;cursor:pointer;user-select:none;transition:background .15s}
+.card-head:hover{background:var(--bg3)}
+.step-num{width:24px;height:24px;border-radius:50%;background:rgba(0,229,160,.1);border:1px solid rgba(0,229,160,.25);color:var(--accent);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:var(--mono)}
+.step-num.done{background:rgba(0,229,160,.25);border-color:var(--accent)}
+.card-title{font-size:13px;font-weight:600;flex:1}
+.card-sub{font-size:10px;color:var(--text3);font-family:var(--mono)}
+.chev{color:var(--text3);font-size:12px;transition:transform .2s;flex-shrink:0}
+.card-body{display:none;padding:0 16px 16px;border-top:1px solid var(--border)}
+.card-body.open{display:block}
+
+/* FORM */
+label{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;display:block;margin-bottom:5px;margin-top:12px}
+textarea,input[type=text],input[type=number],select{width:100%;background:var(--bg3);border:1px solid var(--border2);color:var(--text);font-size:12px;font-family:var(--font);border-radius:var(--r2);padding:8px 11px;outline:none;transition:border-color .15s}
+textarea:focus,input:focus,select:focus{border-color:var(--accent)}
+textarea{min-height:90px;resize:vertical;font-family:var(--mono);font-size:11px;line-height:1.5}
+select{cursor:pointer}
+select option{background:var(--bg3)}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--r2);font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--border2);background:var(--bg3);color:var(--text2);font-family:var(--font);transition:all .15s;line-height:1.2}
+.btn:hover{border-color:var(--border2);color:var(--text);background:var(--bg2)}
+.btn.pri{background:rgba(0,229,160,.12);border-color:rgba(0,229,160,.35);color:var(--accent)}
+.btn.pri:hover{background:rgba(0,229,160,.22)}
+.btn.danger{background:rgba(255,92,92,.08);border-color:rgba(255,92,92,.25);color:var(--red)}
+.btn.danger:hover{background:rgba(255,92,92,.15)}
+.btn.sm{font-size:11px;padding:5px 11px}
+.btn:disabled{opacity:.3;cursor:default}
+.btn-row{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.icon-btn{background:none;border:none;cursor:pointer;color:var(--text3);padding:4px 5px;border-radius:var(--r2);font-size:14px;transition:all .15s;line-height:1}
+.icon-btn:hover{color:var(--text2);background:var(--bg3)}
+.icon-btn.del:hover{color:var(--red);background:rgba(255,92,92,.1)}
+.icon-btn.edit:hover{color:var(--blue);background:rgba(77,166,255,.1)}
+.icon-btn.save:hover{color:var(--accent);background:rgba(0,229,160,.1)}
+
+/* TABS */
+.tabs{display:flex;gap:5px;margin-top:12px}
+.tab{padding:5px 13px;border-radius:var(--r2);font-size:11px;font-weight:600;cursor:pointer;border:1px solid var(--border2);background:var(--bg3);color:var(--text2);transition:all .15s;font-family:var(--font)}
+.tab.active{background:rgba(0,229,160,.1);border-color:rgba(0,229,160,.3);color:var(--accent)}
+
+/* UPLOAD ZONE */
+.upload-zone{border:1.5px dashed var(--border2);border-radius:var(--r);padding:24px;text-align:center;cursor:pointer;transition:all .2s;margin-top:10px}
+.upload-zone:hover{border-color:var(--accent);background:rgba(0,229,160,.02)}
+.uz-icon{font-size:28px;display:block;margin-bottom:8px}
+.uz-title{font-size:12px;color:var(--text2)}
+.uz-sub{font-size:10px;color:var(--text3);margin-top:3px}
+.analyzing{display:flex;align-items:center;gap:9px;padding:10px 13px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);margin-top:10px;font-size:12px;color:var(--text2)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{animation:spin .8s linear infinite;display:inline-block}
+
+/* TX LIST */
+.tx-list{margin-top:10px}
+.tx-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)}
+.tx-row:last-child{border-bottom:none}
+.tx-label{flex:1;font-size:11px;color:var(--text2);font-family:var(--mono)}
+.tx-badge{font-size:9px;font-weight:700;padding:2px 7px;border-radius:99px}
+.tx-spend{background:rgba(255,92,92,.1);color:var(--red)}
+.tx-cashback{background:rgba(0,229,160,.1);color:var(--accent)}
+.tx-amt{font-size:12px;font-weight:700;font-family:var(--mono);min-width:75px;text-align:right}
+.tx-amt.s{color:var(--text)}
+.tx-amt.c{color:var(--accent)}
+
+/* COST SUMMARY */
+.cost-sum{display:flex;flex-wrap:wrap;gap:9px;align-items:center;padding:10px 13px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);margin-top:8px}
+.cs-item{font-size:11px;color:var(--text2)}
+.cs-item b{font-family:var(--mono);color:var(--text)}
+.cs-net{background:rgba(0,229,160,.1);border:1px solid rgba(0,229,160,.2);border-radius:var(--r2);padding:5px 12px}
+.cs-nlbl{font-size:10px;color:var(--accent2)}
+.cs-namt{font-size:15px;font-weight:700;color:var(--accent);font-family:var(--mono)}
+
+/* PARSED PREVIEW */
+.parsed-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:7px;margin-top:9px}
+.pf{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:7px 10px}
+.pf-k{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.pf-v{font-size:12px;font-weight:600;color:var(--text);margin-top:2px}
+
+/* ALERT */
+.alert{display:flex;align-items:center;gap:7px;padding:8px 11px;border-radius:var(--r2);font-size:11px;margin-top:8px}
+.alert.ok{background:rgba(0,229,160,.08);border:1px solid rgba(0,229,160,.2);color:var(--accent)}
+.alert.err{background:rgba(255,92,92,.08);border:1px solid rgba(255,92,92,.2);color:var(--red)}
+.alert.info{background:rgba(77,166,255,.08);border:1px solid rgba(77,166,255,.2);color:var(--blue)}
+
+/* CONFIRM BOX */
+.confirm-box{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r2);padding:12px 14px;margin-top:10px;font-size:12px}
+.confirm-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cg-item{display:flex;flex-direction:column;gap:1px}
+.cg-lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em}
+.cg-val{font-size:13px;font-weight:700;font-family:var(--mono)}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--r)}
+table{width:100%;border-collapse:collapse;font-size:11px;table-layout:fixed}
+th{background:var(--bg2);color:var(--text3);font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;padding:9px 10px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:middle;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.015)}
+tr.editing td{background:rgba(0,229,160,.03)}
+.mono{font-family:var(--mono)}
+.profit-p{color:var(--accent);font-weight:700;font-family:var(--mono)}
+.profit-n{color:var(--red);font-weight:700;font-family:var(--mono)}
+.profit-z{color:var(--text3);font-family:var(--mono)}
+.badge{display:inline-block;padding:2px 7px;border-radius:99px;font-size:9px;font-weight:700;font-family:var(--mono)}
+.badge-tng{background:rgba(77,166,255,.1);color:var(--blue);border:1px solid rgba(77,166,255,.2)}
+.badge-ig{background:rgba(167,139,250,.1);color:var(--purple);border:1px solid rgba(167,139,250,.2)}
+.badge-vx{background:rgba(0,229,160,.1);color:var(--accent);border:1px solid rgba(0,229,160,.2)}
+.badge-o{background:rgba(255,255,255,.05);color:var(--text3);border:1px solid var(--border)}
+.ed{background:var(--bg);border:1px solid var(--accent);color:var(--text);font-size:10px;border-radius:4px;padding:3px 6px;width:100%;font-family:var(--font);outline:none}
+.empty{padding:32px;text-align:center;color:var(--text3);font-size:12px}
+
+/* PRICE LIST PAGE */
+.cat-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.cat-tab{padding:6px 14px;border-radius:99px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid var(--border2);background:var(--bg3);color:var(--text2);transition:all .15s;font-family:var(--font)}
+.cat-tab:hover{border-color:var(--border2);color:var(--text)}
+.cat-tab.active{background:rgba(0,229,160,.12);border-color:rgba(0,229,160,.35);color:var(--accent)}
+.cat-tab.add-cat{border-style:dashed;color:var(--text3)}
+.cat-tab.add-cat:hover{border-color:var(--accent);color:var(--accent)}
+.price-table-wrap{border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.price-table-head{display:grid;grid-template-columns:1fr 130px 130px 80px;background:var(--bg2);border-bottom:1px solid var(--border);padding:8px 14px;gap:10px}
+.price-table-head span{font-size:9px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.07em}
+.price-row{display:grid;grid-template-columns:1fr 130px 130px 80px;padding:8px 14px;gap:10px;border-bottom:1px solid var(--border);align-items:center;transition:background .1s}
+.price-row:last-child{border-bottom:none}
+.price-row:hover{background:rgba(255,255,255,.015)}
+.price-row input{background:var(--bg3);border:1px solid var(--border);color:var(--text);font-size:12px;font-family:var(--mono);border-radius:4px;padding:5px 9px;outline:none;width:100%;transition:border .15s}
+.price-row input:focus{border-color:var(--accent)}
+.price-row .pr-name{font-size:12px;font-family:var(--mono);color:var(--text)}
+.price-row .pr-price{font-size:12px;font-family:var(--mono)}
+.pr-cost{color:var(--red)}
+.pr-sell{color:var(--accent)}
+.pr-margin{font-size:11px;color:var(--text3);font-family:var(--mono);text-align:center}
+.pr-margin.good{color:var(--accent2)}
+.add-product-row{padding:10px 14px;border-top:1px solid var(--border);background:var(--bg3)}
+.add-product-inputs{display:grid;grid-template-columns:1fr 120px 120px auto;gap:8px;align-items:end}
+.no-cat{padding:40px;text-align:center;color:var(--text3)}
+
+/* MODAL */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;align-items:center;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);padding:22px;width:340px;max-width:92vw}
+.modal-title{font-size:15px;font-weight:700;margin-bottom:14px}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+
+/* DIV */
+.div{height:1px;background:var(--border);margin:12px 0}
+
+/* TOAST */
+.toast{position:fixed;bottom:18px;right:18px;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r2);padding:9px 15px;font-size:12px;font-weight:600;opacity:0;transform:translateY(6px);transition:all .22s;pointer-events:none;z-index:300;max-width:260px}
+.toast.on{opacity:1;transform:translateY(0)}
+.toast.ok{border-color:rgba(0,229,160,.4);color:var(--accent)}
+.toast.err{border-color:rgba(255,92,92,.4);color:var(--red)}
+
+/* MAN ROW */
+.man-row{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.man-row select{width:115px;flex-shrink:0}
+.man-row .man-amt{width:110px;flex-shrink:0}
+.man-row .man-note{flex:1}
+
+/* ── DESKTOP SIDEBAR COLLAPSE ── */
+.sidebar{transition:width .22s cubic-bezier(.4,0,.2,1),transform .22s cubic-bezier(.4,0,.2,1)}
+.sidebar.collapsed{width:52px;overflow:hidden}
+.sidebar.collapsed .logo-sub,
+.sidebar.collapsed .nav-label,
+.sidebar.collapsed .nav-btn .cnt,
+.sidebar.collapsed .nav-btn span:not(.dot),
+.sidebar.collapsed .add-btn-nav span,
+.sidebar.collapsed .nav-foot-btn span,
+.sidebar.collapsed .logo-title{opacity:0;pointer-events:none;width:0;overflow:hidden;white-space:nowrap}
+.sidebar.collapsed .logo{padding:14px 10px}
+.sidebar.collapsed .logo-title{font-size:0}
+.sidebar.collapsed .nav-btn{justify-content:center;padding:9px 0}
+.sidebar.collapsed .nav-btn .dot{margin:0}
+.sidebar.collapsed .add-btn-nav{width:34px;margin:4px 9px;padding:6px;justify-content:center}
+.sidebar.collapsed .nav-foot-btn{padding:7px;justify-content:center}
+.sidebar.collapsed .nav-section{padding:8px 6px 4px}
+.sidebar.collapsed .nav-footer{padding:8px 6px}
+
+/* Toggle button on sidebar top */
+.sidebar-toggle{
+  display:flex;align-items:center;justify-content:center;
+  width:28px;height:28px;border-radius:var(--r2);
+  background:none;border:1px solid var(--border2);
+  cursor:pointer;color:var(--text2);font-size:14px;
+  transition:all .15s;flex-shrink:0;
+}
+.sidebar-toggle:hover{background:var(--bg3);color:var(--text)}
+.logo-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+
+/* ── MOBILE TOPBAR ── */
+.mobile-topbar{
+  display:none;
+  position:sticky;top:0;z-index:150;
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  padding:10px 14px;
+  align-items:center;justify-content:space-between;gap:10px;
+}
+.mobile-brand{font-size:14px;font-weight:700;color:var(--accent);letter-spacing:.04em}
+.mobile-hamburger{
+  display:flex;flex-direction:column;justify-content:center;gap:5px;
+  width:32px;height:32px;cursor:pointer;padding:4px;
+  background:none;border:none;
+}
+.mobile-hamburger span{
+  display:block;height:2px;width:100%;
+  background:var(--text2);border-radius:2px;
+  transition:all .2s;transform-origin:center;
+}
+.mobile-hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.mobile-hamburger.open span:nth-child(2){opacity:0;transform:scaleX(0)}
+.mobile-hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+/* ── MOBILE DRAWER OVERLAY ── */
+.mob-overlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);
+  z-index:140;
+}
+.mob-overlay.open{display:block}
+
+/* ── RESPONSIVE BREAKPOINTS ── */
+@media(max-width:768px){
+  /* Show topbar, hide desktop sidebar toggle */
+  .mobile-topbar{display:flex}
+  .sidebar-toggle{display:none}
+
+  /* Sidebar becomes a drawer */
+  .sidebar{
+    position:fixed;top:0;left:0;height:100vh;z-index:150;
+    transform:translateX(-100%);width:230px !important;
+    box-shadow:4px 0 20px rgba(0,0,0,.4);
+  }
+  .sidebar.mob-open{transform:translateX(0)}
+  .sidebar.collapsed{transform:translateX(-100%)}
+
+  /* Main takes full width */
+  .shell{flex-direction:column}
+  .main{width:100%}
+
+  /* Tighten page padding */
+  .page{padding:16px 14px 32px}
+
+  /* Stats: 2 columns on mobile */
+  .stats{grid-template-columns:repeat(2,1fr)}
+
+  /* Table horizontal scroll */
+  .tbl-wrap{-webkit-overflow-scrolling:touch}
+
+  /* Price table columns narrower */
+  .price-table-head,
+  .price-row{grid-template-columns:1fr 100px 100px 56px}
+  .add-product-inputs{grid-template-columns:1fr 90px 90px auto;gap:5px}
+
+  /* Step cards full width */
+  .card{margin-bottom:10px}
+}
+
+@media(min-width:769px){
+  .mobile-topbar{display:none}
+}
+</style>
+</head>
+<body>
+<!-- MOBILE TOPBAR -->
+<div class="mobile-topbar" id="mobile-topbar">
+  <div class="mobile-brand">MiaoEgumi</div>
+  <button class="mobile-hamburger" id="mob-ham" onclick="toggleMobileSidebar()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</div>
+<!-- MOBILE DRAWER OVERLAY -->
+<div class="mob-overlay" id="mob-overlay" onclick="closeMobileSidebar()"></div>
+
+<div class="shell">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-row">
+      <div>
+        <div class="logo-title" style="font-size:15px;letter-spacing:.04em">MiaoEgumi</div>
+        <div class="logo-sub">game top-up system</div>
+      </div>
+      <button class="sidebar-toggle" id="desk-toggle" onclick="toggleDesktopSidebar()" title="Collapse sidebar">☰</button>
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Records</div>
+    <div id="month-nav"></div>
+    <button class="add-btn-nav" onclick="openAddMonth()">+ Add month</button>
+  </div>
+
+  <div class="nav-section" style="margin-top:6px">
+    <div class="nav-label">System</div>
+    <button class="nav-btn" onclick="showPage('price-page')" id="nav-price">
+      <span class="dot" style="background:var(--gold)"></span> Price List
+    </button>
+  </div>
+
+  <div class="nav-footer">
+    <button class="nav-foot-btn" onclick="exportCSV()">⬇ Export CSV</button>
+    <button class="nav-foot-btn" onclick="exportAllCSV()">⬇ Export All Months</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- NO MONTH -->
+  <div id="no-month-page" class="page active" style="display:flex;align-items:center;justify-content:center;min-height:100vh">
+    <div style="text-align:center;color:var(--text3)">
+      <div style="font-size:40px;margin-bottom:14px">📅</div>
+      <div style="font-size:15px;font-weight:600;color:var(--text2);margin-bottom:8px">No month selected</div>
+      <div style="font-size:12px;margin-bottom:20px">Create a month to start recording orders</div>
+      <button class="btn pri" onclick="openAddMonth()">+ Create first month</button>
+    </div>
+  </div>
+
+  <!-- ORDER PAGE -->
+  <div id="order-page" class="page" style="display:none">
+    <div class="ph">
+      <div class="ph-left">
+        <div class="page-title" id="order-title">—</div>
+        <div class="page-sub" id="order-sub">0 orders</div>
+      </div>
+      <div class="badge-month" id="order-badge">—</div>
+    </div>
+
+    <div class="stats">
+      <div class="stat stat-a"><div class="stat-lbl">Orders</div><div class="stat-val" id="sv-n">0</div></div>
+      <div class="stat stat-b"><div class="stat-lbl">Revenue 售价</div><div class="stat-val" id="sv-r">RM 0.00</div></div>
+      <div class="stat stat-c"><div class="stat-lbl">Total 成本</div><div class="stat-val" id="sv-c">RM 0.00</div></div>
+      <div class="stat stat-d"><div class="stat-lbl">Net Profit</div><div class="stat-val g" id="sv-p">RM 0.00</div></div>
+    </div>
+
+    <!-- STEP 1 -->
+    <div class="card">
+      <div class="card-head" onclick="toggleCard('c1')">
+        <div class="step-num" id="n1">1</div>
+        <div><div class="card-title">Paste Customer Order Form</div><div class="card-sub">Auto-detects game · item · 平台</div></div>
+        <div class="chev" id="v1">▾</div>
+      </div>
+      <div class="card-body open" id="c1">
+        <label>Order form text</label>
+        <textarea id="raw-input" placeholder="Paste customer form here...&#10;&#10;王者荣耀🌟 代充&#10;角色名字：xx&#10;点卷/物品：1980点卷&#10;付款方式：tng&#10;&#10;— or —&#10;&#10;苹果卡&#10;点卷/物品：50元&#10;付款方式：tng"></textarea>
+        <div id="parsed-area" style="display:none">
+          <div class="alert ok">✓ Order detected</div>
+          <div class="parsed-grid" id="field-grid"></div>
+        </div>
+        <div id="no-parse" style="display:none">
+          <div class="alert err">✕ Could not detect order — check format</div>
+        </div>
+
+        <!-- Platform selector shown after parse -->
+        <div id="platform-row" style="display:none;margin-top:10px">
+          <label>平台 (Platform / Contact source)</label>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <select id="platform-select" style="width:140px" onchange="onPlatformChange()">
+              <option value="IG">IG</option>
+              <option value="VX">VX</option>
+              <option value="Others">Others</option>
+            </select>
+            <input type="text" id="platform-other" placeholder="Type platform name" style="width:160px;display:none" oninput="onPlatformOther()">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="card">
+      <div class="card-head" onclick="toggleCard('c2')">
+        <div class="step-num" id="n2">2</div>
+        <div><div class="card-title">Enter 成本 (Cost)</div><div class="card-sub" id="s2-sub">Upload screenshot or enter manually</div></div>
+        <div class="chev" id="v2">▾</div>
+      </div>
+      <div class="card-body open" id="c2">
+        <div class="tabs">
+          <button class="tab active" onclick="switchTab('img')" id="tab-img">📷 Screenshot</button>
+          <button class="tab" onclick="switchTab('man')" id="tab-man">✏️ Manual</button>
+        </div>
+
+        <!-- IMAGE -->
+        <div id="tab-img-c">
+          <div class="upload-zone" id="dz" onclick="document.getElementById('img-in').click()">
+            <input type="file" id="img-in" accept="image/*" style="display:none" onchange="handleImg(this)">
+            <span class="uz-icon">📤</span>
+            <div class="uz-title">Upload bank / TNG screenshot</div>
+            <div class="uz-sub">AI reads all transactions & calculates net 成本</div>
+            <div class="uz-sub" style="margin-top:5px;color:var(--text3);font-size:9px">Net 成本 = sum of spending (black) − cashback (blue)</div>
+          </div>
+          <div id="ai-box" style="display:none">
+            <div class="analyzing"><span class="spin">⟳</span> AI is reading the screenshot...</div>
+          </div>
+          <div id="img-result" style="display:none">
+            <div class="tx-list" id="tx-list"></div>
+            <div class="cost-sum" id="img-sum"></div>
+            <button class="btn sm" style="margin-top:7px" onclick="resetImg()">↺ Re-upload</button>
+          </div>
+          <div id="img-err" style="display:none">
+            <div class="alert err">Could not read image. Try manual entry.</div>
+            <button class="btn sm" style="margin-top:7px" onclick="resetImg()">↺ Try again</button>
+          </div>
+        </div>
+
+        <!-- MANUAL -->
+        <div id="tab-man-c" style="display:none">
+          <div id="man-rows" style="margin-top:10px"></div>
+          <button class="btn sm" onclick="addManRow()" style="margin-top:4px">+ Add row</button>
+          <div class="cost-sum" id="man-sum" style="margin-top:8px"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="card">
+      <div class="card-head" onclick="toggleCard('c3')">
+        <div class="step-num" id="n3">3</div>
+        <div><div class="card-title">Add Order to Log</div><div class="card-sub">Review & confirm</div></div>
+        <div class="chev" id="v3">▾</div>
+      </div>
+      <div class="card-body open" id="c3">
+        <div class="confirm-box" id="confirm-box">
+          <span style="color:var(--text3)">Fill steps 1 & 2 first.</span>
+        </div>
+        <div class="btn-row">
+          <button class="btn pri" onclick="addToLog()">+ Add to log</button>
+          <button class="btn" onclick="resetForm()">↺ Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABLE -->
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+      <div style="font-size:13px;font-weight:700">Order Log</div>
+      <div style="display:flex;gap:7px">
+        <button class="btn sm" onclick="exportCSV()">⬇ CSV</button>
+        <button class="btn sm danger" onclick="clearOrders()">Clear all</button>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <colgroup>
+          <col style="width:84px"><col style="width:110px"><col style="width:100px">
+          <col style="width:80px"><col style="width:80px"><col style="width:82px">
+          <col style="width:82px"><col style="width:82px"><col style="width:58px">
+        </colgroup>
+        <thead><tr>
+          <th>Date</th><th>Game / Cat</th><th>Item</th>
+          <th>平台</th><th>Payment</th><th>成本</th><th>售价</th><th>Profit</th>
+          <th style="text-align:center">Edit</th>
+        </tr></thead>
+        <tbody id="log-body"></tbody>
+      </table>
+    </div>
+  </div><!-- /order-page -->
+
+  <!-- PRICE LIST PAGE -->
+  <div id="price-page" class="page" style="display:none">
+    <div class="ph">
+      <div class="ph-left">
+        <div class="page-title">Price List 价格表</div>
+        <div class="page-sub">Manage categories and products</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn sm pri" onclick="openAddCat()">+ New category</button>
+      </div>
+    </div>
+
+    <div class="cat-tabs" id="cat-tabs"></div>
+
+    <div id="cat-content"></div>
+  </div>
+
+</main>
+</div><!-- /shell -->
+
+<!-- ADD MONTH MODAL -->
+<div class="overlay" id="month-modal">
+  <div class="modal">
+    <div class="modal-title">📅 New Month</div>
+    <label>Month name</label>
+    <input type="text" id="month-input" placeholder="e.g. June 2025">
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px" id="month-suggestions"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('month-modal')">Cancel</button>
+      <button class="btn pri" onclick="confirmAddMonth()">Create</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD CATEGORY MODAL -->
+<div class="overlay" id="cat-modal">
+  <div class="modal">
+    <div class="modal-title">🗂 New Category</div>
+    <label>Category name</label>
+    <input type="text" id="cat-input" placeholder="e.g. 苹果卡 / Mobile Legends">
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('cat-modal')">Cancel</button>
+      <button class="btn pri" onclick="confirmAddCat()">Create</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════
+// STATE & PERSISTENCE
+// ═══════════════════════════════════════════
+const DEFAULT_PRICES = {
+  '王者荣耀':[
+    {name:'98点卷',cost:4,sell:5.5},{name:'198点卷',cost:7.5,sell:10},
+    {name:'328点卷',cost:12,sell:16},{name:'648点卷',cost:23,sell:30},
+    {name:'980点卷',cost:35,sell:45},{name:'1980点卷',cost:68,sell:88},
+    {name:'3280点卷',cost:110,sell:145},{name:'6480点卷',cost:215,sell:280}
+  ],
+  '和平精英':[
+    {name:'60点卷',cost:3,sell:4.5},{name:'120点卷',cost:5.5,sell:8},
+    {name:'300点卷',cost:13,sell:18},{name:'600点卷',cost:26,sell:35},
+    {name:'1200点卷',cost:50,sell:68},{name:'3000点卷',cost:125,sell:168}
+  ],
+  '无畏契约':[
+    {name:'125点卷',cost:4,sell:6},{name:'275点卷',cost:9,sell:12},
+    {name:'420点卷',cost:13,sell:17},{name:'680点卷',cost:21,sell:27},
+    {name:'1050点卷',cost:32,sell:41},{name:'2050点卷',cost:62,sell:79}
+  ],
+  '苹果卡':[
+    {name:'15元',cost:8,sell:11},{name:'25元',cost:13,sell:18},
+    {name:'50元',cost:26,sell:35},{name:'100元',cost:52,sell:70},
+    {name:'200元',cost:104,sell:140},{name:'500元',cost:260,sell:350}
+  ]
+};
+
+let db = JSON.parse(localStorage.getItem('topup_v3') || 'null');
+if (!db) {
+  db = { months: [], orders: {}, prices: JSON.parse(JSON.stringify(DEFAULT_PRICES)) };
+  saveDB();
+}
+// ensure prices key exists
+if (!db.prices) { db.prices = JSON.parse(JSON.stringify(DEFAULT_PRICES)); saveDB(); }
+
+function saveDB() { localStorage.setItem('topup_v3', JSON.stringify(db)); }
+
+// ═══════════════════════════════════════════
+// UI STATE
+// ═══════════════════════════════════════════
+let activeMonth = null;
+let activePage = 'no-month-page';
+let activeCat = null;
+let parsed = null;
+let curCost = null;
+let curPlatform = 'IG';
+let editId = null;
+
+// ═══════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════
+function showPage(id) {
+  ['no-month-page','order-page','price-page'].forEach(p => {
+    document.getElementById(p).style.display = p === id ? 'block' : 'none';
+  });
+  document.getElementById('nav-price').classList.toggle('active', id === 'price-page');
+  activePage = id;
+  if (id === 'price-page') renderPriceListPage();
+}
+
+function selectMonth(m) {
+  activeMonth = m;
+  showPage('order-page');
+  document.getElementById('order-title').textContent = m;
+  document.getElementById('order-badge').textContent = m;
+  renderMonthNav();
+  renderTable();
+  updateStats();
+  resetForm();
+}
+
+function renderMonthNav() {
+  document.getElementById('month-nav').innerHTML = db.months.map(m => {
+    const cnt = (db.orders[m] || []).length;
+    return `<button class="nav-btn ${m === activeMonth ? 'active' : ''}" onclick="selectMonth('${m}')">
+      <span class="dot"></span><span style="flex:1">${m}</span><span class="cnt">${cnt}</span>
+    </button>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════
+// MONTHS
+// ═══════════════════════════════════════════
+function openAddMonth() {
+  const now = new Date();
+  const suggs = [];
+  for (let i = 0; i < 5; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const lbl = d.toLocaleDateString('en-MY', { month: 'long', year: 'numeric' });
+    if (!db.months.includes(lbl)) suggs.push(lbl);
+  }
+  document.getElementById('month-input').value = '';
+  document.getElementById('month-suggestions').innerHTML = suggs.slice(0,4).map(s =>
+    `<button class="btn sm" onclick="document.getElementById('month-input').value='${s}'">${s}</button>`
+  ).join('');
+  openModal('month-modal');
+  setTimeout(() => document.getElementById('month-input').focus(), 100);
+}
+function confirmAddMonth() {
+  const v = document.getElementById('month-input').value.trim();
+  if (!v) { toast('Enter a name', 'err'); return; }
+  if (db.months.includes(v)) { toast('Already exists', 'err'); return; }
+  db.months.unshift(v);
+  db.orders[v] = [];
+  saveDB();
+  closeModal('month-modal');
+  selectMonth(v);
+  toast(v + ' created');
+}
+document.getElementById('month-input').addEventListener('keydown', e => { if (e.key==='Enter') confirmAddMonth(); });
+
+// ═══════════════════════════════════════════
+// PRICE LIST
+// ═══════════════════════════════════════════
+function renderPriceListPage() {
+  const cats = Object.keys(db.prices);
+  if (!activeCat || !cats.includes(activeCat)) activeCat = cats[0] || null;
+
+  document.getElementById('cat-tabs').innerHTML =
+    cats.map(c => `<button class="cat-tab ${c===activeCat?'active':''}" onclick="selectCat('${c}')">${c}</button>`).join('');
+
+  if (!activeCat) {
+    document.getElementById('cat-content').innerHTML = '<div class="no-cat"><div style="font-size:32px;margin-bottom:10px">🗂</div><div style="color:var(--text2);font-size:13px;margin-bottom:14px">No categories yet</div><button class="btn pri" onclick="openAddCat()">+ Add first category</button></div>';
+    return;
+  }
+  renderCatTable();
+}
+
+function selectCat(c) { activeCat = c; renderPriceListPage(); }
+
+function openAddCat() {
+  document.getElementById('cat-input').value = '';
+  openModal('cat-modal');
+  setTimeout(() => document.getElementById('cat-input').focus(), 100);
+}
+function confirmAddCat() {
+  const v = document.getElementById('cat-input').value.trim();
+  if (!v) { toast('Enter a name', 'err'); return; }
+  if (db.prices[v]) { toast('Already exists', 'err'); return; }
+  db.prices[v] = [];
+  saveDB();
+  activeCat = v;
+  closeModal('cat-modal');
+  renderPriceListPage();
+  toast(v + ' category created');
+}
+document.getElementById('cat-input').addEventListener('keydown', e => { if (e.key==='Enter') confirmAddCat(); });
+
+function renderCatTable() {
+  const products = db.prices[activeCat] || [];
+  const rows = products.map((p, i) => {
+    const margin = p.sell > 0 ? ((p.sell - p.cost) / p.sell * 100).toFixed(1) : 0;
+    const mgClass = margin >= 20 ? 'good' : '';
+    return `<div class="price-row">
+      <div><input value="${p.name}" placeholder="Product name" onchange="updateProduct('${activeCat}',${i},'name',this.value)"></div>
+      <div><input type="number" step="0.01" value="${p.cost}" placeholder="成本" class="pr-cost" onchange="updateProduct('${activeCat}',${i},'cost',this.value)"></div>
+      <div><input type="number" step="0.01" value="${p.sell}" placeholder="售价" class="pr-sell" onchange="updateProduct('${activeCat}',${i},'sell',this.value)"></div>
+      <div style="display:flex;align-items:center;gap:5px">
+        <span class="pr-margin ${mgClass}">${margin}%</span>
+        <button class="icon-btn del" onclick="deleteProduct('${activeCat}',${i})">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('cat-content').innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+      <div style="font-size:13px;font-weight:700">${activeCat} <span style="color:var(--text3);font-size:11px;font-weight:400">${products.length} products</span></div>
+      <button class="btn sm danger" onclick="deleteCategory('${activeCat}')">Delete category</button>
+    </div>
+    <div class="price-table-wrap">
+      <div class="price-table-head">
+        <span>Product / 商品</span><span>成本 (Cost)</span><span>售价 (Sell)</span><span>Margin</span>
+      </div>
+      ${rows || '<div class="empty">No products yet — add below</div>'}
+      <div class="add-product-row">
+        <div style="font-size:10px;color:var(--text3);margin-bottom:7px;text-transform:uppercase;letter-spacing:.07em;font-weight:700">Add product</div>
+        <div class="add-product-inputs">
+          <input type="text" id="new-name" placeholder="Product name e.g. 1980点卷">
+          <input type="number" step="0.01" id="new-cost" placeholder="成本">
+          <input type="number" step="0.01" id="new-sell" placeholder="售价">
+          <button class="btn sm pri" onclick="addProduct()">+ Add</button>
+        </div>
+      </div>
+    </div>
+    <div class="alert info" style="margin-top:12px">💡 Price list is auto-used when you paste order forms. Products are matched by name keywords.</div>
+  `;
+}
+
+function updateProduct(cat, idx, field, val) {
+  if (!db.prices[cat]) return;
+  db.prices[cat][idx][field] = field === 'name' ? val : parseFloat(val) || 0;
+  saveDB();
+  // re-render just the margin cells without full re-render for better UX
+}
+
+function deleteProduct(cat, idx) {
+  db.prices[cat].splice(idx, 1);
+  saveDB(); renderCatTable();
+}
+
+function deleteCategory(cat) {
+  if (!confirm(`Delete category "${cat}" and all its products?`)) return;
+  delete db.prices[cat];
+  if (activeCat === cat) activeCat = Object.keys(db.prices)[0] || null;
+  saveDB(); renderPriceListPage(); toast('Category deleted');
+}
+
+function addProduct() {
+  const name = document.getElementById('new-name').value.trim();
+  const cost = parseFloat(document.getElementById('new-cost').value) || 0;
+  const sell = parseFloat(document.getElementById('new-sell').value) || 0;
+  if (!name) { toast('Enter product name', 'err'); return; }
+  if (!db.prices[activeCat]) db.prices[activeCat] = [];
+  db.prices[activeCat].push({ name, cost, sell });
+  saveDB();
+  document.getElementById('new-name').value = '';
+  document.getElementById('new-cost').value = '';
+  document.getElementById('new-sell').value = '';
+  renderCatTable();
+  toast('Product added');
+}
+
+function lookupPrice(cat, item) {
+  if (!cat || !item) return { cost: 0, sell: 0 };
+  const products = db.prices[cat] || [];
+  const norm = item.replace(/\s/g, '').toLowerCase();
+  for (const p of products) {
+    const pn = p.name.replace(/\s/g, '').toLowerCase();
+    if (norm.includes(pn) || pn.includes(norm)) return { cost: p.cost || 0, sell: p.sell || 0 };
+  }
+  return { cost: 0, sell: 0 };
+}
+
+// ═══════════════════════════════════════════
+// ORDER PARSING
+// ═══════════════════════════════════════════
+const ALL_CATS = () => Object.keys(db.prices);
+
+function xField(t, keys) {
+  for (const k of keys) {
+    const m = t.match(new RegExp(k + '[：:：]\\s*(.+)', 'i'));
+    if (m) return m[1].trim().replace(/[\r\n].*/, '');
+  }
+  return '';
+}
+
+function parseForm(t) {
+  // Detect category from first meaningful line
+  const lines = t.split(/\n/).map(l => l.trim()).filter(Boolean);
+  let detectedCat = null;
+  for (const cat of ALL_CATS()) {
+    if (t.includes(cat)) { detectedCat = cat; break; }
+  }
+  // Fallback: check first line for any category keyword
+  if (!detectedCat) {
+    const first = lines[0] || '';
+    for (const cat of ALL_CATS()) {
+      if (first.toLowerCase().includes(cat.toLowerCase())) { detectedCat = cat; break; }
+    }
+  }
+  if (!detectedCat) return null;
+
+  const item = xField(t, ['点卷/物品', '物品', '点卷', '道具']);
+  const pay = xField(t, ['付款方式', '付款']);
+  const prices = lookupPrice(detectedCat, item);
+  return {
+    date: new Date().toLocaleDateString('en-GB'),
+    cat: detectedCat, item,
+    sell: prices.sell, cost: 0,
+    pay: pay || 'TNG', platform: 'IG'
+  };
+}
+
+let debT;
+document.getElementById('raw-input').addEventListener('input', function() {
+  clearTimeout(debT);
+  debT = setTimeout(() => {
+    const v = this.value.trim();
+    const pa = document.getElementById('parsed-area');
+    const np = document.getElementById('no-parse');
+    const pr = document.getElementById('platform-row');
+    if (!v) {
+      pa.style.display = 'none'; np.style.display = 'none'; pr.style.display = 'none';
+      parsed = null; updConfirm(); return;
+    }
+    const r = parseForm(v);
+    if (r) {
+      parsed = r;
+      const prices = lookupPrice(r.cat, r.item);
+      document.getElementById('field-grid').innerHTML = [
+        ['Category', r.cat], ['Item', r.item || '—'],
+        ['售价', prices.sell > 0 ? 'RM '+prices.sell.toFixed(2) : '(not in list)'],
+        ['Payment', r.pay || '—']
+      ].map(([k, val]) => `<div class="pf"><div class="pf-k">${k}</div><div class="pf-v">${val}</div></div>`).join('');
+      pa.style.display = 'block'; np.style.display = 'none'; pr.style.display = 'block';
+      document.getElementById('n1').classList.add('done');
+    } else {
+      parsed = null;
+      pa.style.display = 'none'; np.style.display = 'block'; pr.style.display = 'none';
+      document.getElementById('n1').classList.remove('done');
+    }
+    updConfirm();
+  }, 300);
+});
+
+// ═══════════════════════════════════════════
+// PLATFORM
+// ═══════════════════════════════════════════
+function onPlatformChange() {
+  const v = document.getElementById('platform-select').value;
+  document.getElementById('platform-other').style.display = v === 'Others' ? 'block' : 'none';
+  curPlatform = v === 'Others' ? (document.getElementById('platform-other').value || 'Others') : v;
+  if (parsed) { parsed.platform = curPlatform; updConfirm(); }
+}
+function onPlatformOther() {
+  curPlatform = document.getElementById('platform-other').value || 'Others';
+  if (parsed) { parsed.platform = curPlatform; updConfirm(); }
+}
+
+// ═══════════════════════════════════════════
+// COST - IMAGE (AI)
+// ═══════════════════════════════════════════
+function switchTab(t) {
+  ['img','man'].forEach(x => {
+    document.getElementById('tab-'+x).classList.toggle('active', x===t);
+    document.getElementById('tab-'+x+'-c').style.display = x===t ? 'block' : 'none';
+  });
+  curCost = null; updConfirm(); updS2sub();
+}
+
+async function handleImg(inp) {
+  const file = inp.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async function(e) {
+    const b64 = e.target.result.split(',')[1];
+    document.getElementById('dz').style.display = 'none';
+    document.getElementById('ai-box').style.display = 'block';
+    document.getElementById('img-result').style.display = 'none';
+    document.getElementById('img-err').style.display = 'none';
+    try {
+      const resp = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514', max_tokens: 1200,
+          messages: [{ role: 'user', content: [
+            { type: 'image', source: { type: 'base64', media_type: file.type, data: b64 } },
+            { type: 'text', text: `Look at this bank or e-wallet transaction screenshot.
+Extract every transaction amount. Return ONLY a valid JSON array, no markdown fences, no extra text.
+Each item must have: {"type":"spend" or "cashback","amount":number,"label":"short description"}
+
+Rules:
+- "spend" = any money going OUT (shown in black, negative, or as a debit/payment)
+- "cashback" = any money coming BACK (shown in blue, green, as rebate or cashback reward)
+- Ignore points, miles, or non-monetary rewards
+- Convert all amounts to positive numbers
+
+Example output: [{"type":"spend","amount":5.80,"label":"Online Purchase"},{"type":"cashback","amount":0.17,"label":"1% Cashback"}]` }
+          ]}]
+        })
+      });
+      const data = await resp.json();
+      const raw = data.content.map(i => i.text || '').join('').replace(/```json|```/g,'').trim();
+      const txs = JSON.parse(raw);
+      renderTx(txs);
+    } catch(err) {
+      console.error(err);
+      document.getElementById('ai-box').style.display = 'none';
+      document.getElementById('img-err').style.display = 'block';
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+function renderTx(txs) {
+  document.getElementById('ai-box').style.display = 'none';
+  document.getElementById('img-result').style.display = 'block';
+  let sp = 0, cb = 0;
+  document.getElementById('tx-list').innerHTML = txs.map(tx => {
+    const isSp = tx.type === 'spend';
+    if (isSp) sp += Number(tx.amount); else cb += Number(tx.amount);
+    return `<div class="tx-row">
+      <span class="tx-label">${tx.label || 'Transaction'}</span>
+      <span class="tx-badge ${isSp ? 'tx-spend' : 'tx-cashback'}">${isSp ? 'spend' : 'cashback'}</span>
+      <span class="tx-amt ${isSp ? 's' : 'c'}">${isSp ? '-' : '+'}RM ${Number(tx.amount).toFixed(2)}</span>
+    </div>`;
+  }).join('');
+  const net = sp - cb;
+  document.getElementById('img-sum').innerHTML = buildCostSumHTML(sp, cb, net);
+  curCost = net > 0 ? net : 0;
+  document.getElementById('n2').classList.add('done');
+  updConfirm(); updS2sub();
+}
+
+function resetImg() {
+  ['img-result','ai-box','img-err'].forEach(id => document.getElementById(id).style.display = 'none');
+  document.getElementById('dz').style.display = 'block';
+  document.getElementById('img-in').value = '';
+  curCost = null; document.getElementById('n2').classList.remove('done');
+  updConfirm(); updS2sub();
+}
+
+// ═══════════════════════════════════════════
+// COST - MANUAL
+// ═══════════════════════════════════════════
+function addManRow() {
+  const d = document.getElementById('man-rows');
+  const r = document.createElement('div'); r.className = 'man-row';
+  r.innerHTML = `<select class="man-sel" style="width:115px;flex-shrink:0"><option value="spend">Spending (-)</option><option value="cashback">Cashback (+)</option></select><input type="number" step="0.01" class="man-amt" placeholder="Amount" style="width:110px;flex-shrink:0"><input type="text" class="man-note" placeholder="Note"><button class="icon-btn del" onclick="this.closest('.man-row').remove();calcMan()">✕</button>`;
+  r.querySelectorAll('input,select').forEach(el => el.addEventListener('input', calcMan));
+  d.appendChild(r);
+}
+function calcMan() {
+  let sp = 0, cb = 0;
+  document.querySelectorAll('#man-rows .man-row').forEach(r => {
+    const amt = parseFloat(r.querySelector('.man-amt').value) || 0;
+    if (r.querySelector('.man-sel').value === 'spend') sp += amt; else cb += amt;
+  });
+  const net = sp - cb;
+  document.getElementById('man-sum').innerHTML = buildCostSumHTML(sp, cb, net);
+  curCost = net > 0 ? net : 0;
+  if (net > 0) document.getElementById('n2').classList.add('done');
+  else document.getElementById('n2').classList.remove('done');
+  updConfirm(); updS2sub();
+}
+
+function buildCostSumHTML(sp, cb, net) {
+  return `<div class="cs-item">Spending: <b>RM ${sp.toFixed(2)}</b></div>
+    <div class="cs-item" style="color:var(--accent2)">Cashback: <b style="color:var(--accent)">RM ${cb.toFixed(2)}</b></div>
+    <div class="cs-net"><div class="cs-nlbl">Net 成本</div><div class="cs-namt">RM ${net.toFixed(2)}</div></div>`;
+}
+
+function updS2sub() {
+  document.getElementById('s2-sub').textContent = curCost !== null && curCost > 0
+    ? `Net 成本: RM ${curCost.toFixed(2)}`
+    : 'Upload screenshot or enter manually';
+}
+
+// ═══════════════════════════════════════════
+// CONFIRM
+// ═══════════════════════════════════════════
+function updConfirm() {
+  const el = document.getElementById('confirm-box');
+  if (parsed && curCost !== null) {
+    const prices = lookupPrice(parsed.cat, parsed.item);
+    const sell = prices.sell;
+    const profit = sell - curCost;
+    const pc = profit >= 0 ? 'var(--accent)' : 'var(--red)';
+    el.innerHTML = `<div class="confirm-grid">
+      <div class="cg-item"><div class="cg-lbl">Game / Cat</div><div class="cg-val" style="color:var(--text)">${parsed.cat}</div></div>
+      <div class="cg-item"><div class="cg-lbl">Item</div><div class="cg-val" style="color:var(--text)">${parsed.item || '—'}</div></div>
+      <div class="cg-item"><div class="cg-lbl">成本</div><div class="cg-val" style="color:var(--red)">RM ${curCost.toFixed(2)}</div></div>
+      <div class="cg-item"><div class="cg-lbl">售价</div><div class="cg-val" style="color:var(--accent)">${sell > 0 ? 'RM '+sell.toFixed(2) : '—'}</div></div>
+      <div class="cg-item"><div class="cg-lbl">Profit</div><div class="cg-val" style="color:${pc}">${sell > 0 ? (profit >= 0 ? '+' : '')+'RM '+profit.toFixed(2) : '—'}</div></div>
+      <div class="cg-item"><div class="cg-lbl">平台</div><div class="cg-val" style="color:var(--text)">${parsed.platform || curPlatform}</div></div>
+    </div>`;
+    document.getElementById('n3').classList.add('done');
+  } else {
+    el.innerHTML = '<span style="color:var(--text3)">Fill steps 1 & 2 first.</span>';
+    document.getElementById('n3').classList.remove('done');
+  }
+}
+
+// ═══════════════════════════════════════════
+// ORDER LOG
+// ═══════════════════════════════════════════
+function addToLog() {
+  if (!activeMonth) { toast('Select a month first', 'err'); return; }
+  if (!parsed) { toast('Paste an order form first', 'err'); return; }
+  if (curCost === null) { toast('Enter 成本 first', 'err'); return; }
+  const prices = lookupPrice(parsed.cat, parsed.item);
+  const sell = prices.sell;
+  const platform = document.getElementById('platform-select').value === 'Others'
+    ? (document.getElementById('platform-other').value || 'Others')
+    : document.getElementById('platform-select').value;
+  const order = {
+    date: parsed.date, cat: parsed.cat, item: parsed.item,
+    cost: curCost, sell, pay: parsed.pay, platform, id: Date.now()
+  };
+  db.orders[activeMonth].unshift(order);
+  saveDB();
+  renderTable(); updateStats(); renderMonthNav();
+  resetForm();
+  toast('Order added!');
+}
+
+function resetForm() {
+  parsed = null; curCost = null;
+  document.getElementById('raw-input').value = '';
+  document.getElementById('parsed-area').style.display = 'none';
+  document.getElementById('no-parse').style.display = 'none';
+  document.getElementById('platform-row').style.display = 'none';
+  document.getElementById('platform-select').value = 'IG';
+  document.getElementById('platform-other').style.display = 'none';
+  document.getElementById('platform-other').value = '';
+  ['n1','n2','n3'].forEach(id => document.getElementById(id).classList.remove('done'));
+  resetImg();
+  document.getElementById('man-rows').innerHTML = '';
+  document.getElementById('man-sum').innerHTML = '';
+  addManRow();
+  updConfirm(); updS2sub();
+}
+
+function startEdit(id) { editId = id; renderTable(); }
+function cancelEdit() { editId = null; renderTable(); }
+function saveEdit(id) {
+  if (!activeMonth) return;
+  const o = db.orders[activeMonth].find(x => x.id === id); if (!o) return;
+  ['date','cat','item','platform','pay'].forEach(f => { const el = document.getElementById('e-'+f+'-'+id); if (el) o[f] = el.value; });
+  ['cost','sell'].forEach(f => { const el = document.getElementById('e-'+f+'-'+id); if (el) o[f] = parseFloat(el.value)||0; });
+  editId = null; saveDB(); renderTable(); updateStats(); toast('Saved');
+}
+function delOrder(id) {
+  if (!activeMonth) return;
+  db.orders[activeMonth] = db.orders[activeMonth].filter(o => o.id !== id);
+  saveDB(); renderTable(); updateStats(); renderMonthNav();
+}
+function clearOrders() {
+  if (!activeMonth) return;
+  if (!confirm('Clear all orders for ' + activeMonth + '?')) return;
+  db.orders[activeMonth] = [];
+  saveDB(); renderTable(); updateStats(); renderMonthNav();
+}
+
+function platBadge(p) {
+  if (!p) return '<span class="badge badge-o">—</span>';
+  const cl = p === 'IG' ? 'badge-ig' : p === 'VX' ? 'badge-vx' : 'badge-o';
+  return `<span class="badge ${cl}">${p}</span>`;
+}
+function payBadge(p) {
+  const cl = (p||'').toLowerCase().includes('tng') ? 'badge-tng' : 'badge-o';
+  return `<span class="badge ${cl}">${p||'—'}</span>`;
+}
+
+function renderTable() {
+  const tb = document.getElementById('log-body');
+  if (!activeMonth) return;
+  const orders = db.orders[activeMonth] || [];
+  if (!orders.length) {
+    tb.innerHTML = '<tr><td colspan="9"><div class="empty">📋 No orders yet — paste an order form above</div></td></tr>';
+    return;
+  }
+  tb.innerHTML = orders.map(o => {
+    const profit = (o.sell||0) - (o.cost||0);
+    const pc = profit > 0 ? 'profit-p' : profit < 0 ? 'profit-n' : 'profit-z';
+    if (editId === o.id) {
+      return `<tr class="editing">
+        <td><input class="ed" id="e-date-${o.id}" value="${o.date}" style="width:78px"></td>
+        <td><input class="ed" id="e-cat-${o.id}" value="${o.cat||''}"></td>
+        <td><input class="ed" id="e-item-${o.id}" value="${o.item||''}"></td>
+        <td><input class="ed" id="e-platform-${o.id}" value="${o.platform||''}"></td>
+        <td><input class="ed" id="e-pay-${o.id}" value="${o.pay||''}"></td>
+        <td><input class="ed" id="e-cost-${o.id}" type="number" step="0.01" value="${(o.cost||0).toFixed(2)}"></td>
+        <td><input class="ed" id="e-sell-${o.id}" type="number" step="0.01" value="${(o.sell||0).toFixed(2)}"></td>
+        <td class="${pc}">RM ${profit.toFixed(2)}</td>
+        <td style="text-align:center;white-space:nowrap">
+          <button class="icon-btn save" onclick="saveEdit(${o.id})">✓</button>
+          <button class="icon-btn" onclick="cancelEdit()">✕</button>
+        </td>
+      </tr>`;
+    }
+    return `<tr>
+      <td class="mono" style="color:var(--text3);font-size:10px">${o.date}</td>
+      <td style="font-weight:600">${o.cat||'—'}</td>
+      <td>${o.item||'—'}</td>
+      <td>${platBadge(o.platform)}</td>
+      <td>${payBadge(o.pay)}</td>
+      <td class="mono" style="color:var(--text2)">RM ${(o.cost||0).toFixed(2)}</td>
+      <td class="mono">RM ${(o.sell||0).toFixed(2)}</td>
+      <td class="${pc}">RM ${profit.toFixed(2)}</td>
+      <td style="text-align:center;white-space:nowrap">
+        <button class="icon-btn edit" onclick="startEdit(${o.id})">✎</button>
+        <button class="icon-btn del" onclick="delOrder(${o.id})">✕</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function updateStats() {
+  if (!activeMonth) return;
+  const orders = db.orders[activeMonth] || [];
+  const rev = orders.reduce((s,o)=>s+(o.sell||0), 0);
+  const cost = orders.reduce((s,o)=>s+(o.cost||0), 0);
+  const profit = rev - cost;
+  document.getElementById('sv-n').textContent = orders.length;
+  document.getElementById('sv-r').textContent = 'RM '+rev.toFixed(2);
+  document.getElementById('sv-c').textContent = 'RM '+cost.toFixed(2);
+  const pe = document.getElementById('sv-p');
+  pe.textContent = 'RM '+profit.toFixed(2);
+  pe.className = 'stat-val ' + (profit >= 0 ? 'g' : 'r');
+  document.getElementById('order-sub').textContent = orders.length + ' order' + (orders.length!==1?'s':'') + ' recorded';
+  renderMonthNav();
+}
+
+// ═══════════════════════════════════════════
+// EXPORT
+// ═══════════════════════════════════════════
+function exportCSV() {
+  if (!activeMonth) { toast('Select a month first','err'); return; }
+  const orders = db.orders[activeMonth] || [];
+  if (!orders.length) { toast('No orders','err'); return; }
+  doExport(orders, 'topup_'+activeMonth.replace(/\s/g,'_'));
+  toast('Exported: '+activeMonth);
+}
+function exportAllCSV() {
+  const all = [];
+  db.months.forEach(m => { (db.orders[m]||[]).forEach(o => all.push({...o, month: m})); });
+  if (!all.length) { toast('No data','err'); return; }
+  const h = ['Month','Date','Game/Cat','Item','Platform','Payment','成本','售价','Profit'];
+  const rows = all.map(o => {
+    const p = (o.sell||0)-(o.cost||0);
+    return [o.month||'',o.date,o.cat||'',o.item||'',o.platform||'',o.pay||'',(o.cost||0).toFixed(2),(o.sell||0).toFixed(2),p.toFixed(2)].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',');
+  });
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,\uFEFF' + encodeURIComponent([h.join(','),...rows].join('\n'));
+  a.download = 'topup_all_months.csv'; a.click();
+  toast('All months exported');
+}
+function doExport(orders, filename) {
+  const h = ['Date','Game/Cat','Item','Platform','Payment','成本','售价','Profit'];
+  const rows = orders.map(o => {
+    const p = (o.sell||0)-(o.cost||0);
+    return [o.date,o.cat||'',o.item||'',o.platform||'',o.pay||'',(o.cost||0).toFixed(2),(o.sell||0).toFixed(2),p.toFixed(2)].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',');
+  });
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,\uFEFF' + encodeURIComponent([h.join(','),...rows].join('\n'));
+  a.download = filename+'.csv'; a.click();
+}
+
+// ═══════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════
+function toggleCard(id) {
+  const b = document.getElementById(id);
+  const isOpen = b.classList.contains('open');
+  b.classList.toggle('open', !isOpen);
+  const num = id.slice(1);
+  const chev = document.getElementById('v'+num);
+  if (chev) chev.style.transform = isOpen ? '' : 'rotate(180deg)';
+}
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function toast(msg, type='ok') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast '+type+' on';
+  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 2400);
+}
+
+// close modal on overlay click
+document.querySelectorAll('.overlay').forEach(el => {
+  el.addEventListener('click', e => { if (e.target === el) el.classList.remove('open'); });
+});
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+renderMonthNav();
+addManRow();
+if (db.months.length > 0) selectMonth(db.months[0]);
+else setTimeout(openAddMonth, 300);
+
+// ═══════════════════════════════════════════
+// RESPONSIVE SIDEBAR
+// ═══════════════════════════════════════════
+let sidebarCollapsed = false;
+
+function toggleDesktopSidebar(){
+  const sb = document.querySelector('.sidebar');
+  sidebarCollapsed = !sidebarCollapsed;
+  sb.classList.toggle('collapsed', sidebarCollapsed);
+  document.getElementById('desk-toggle').title = sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar';
+}
+
+function toggleMobileSidebar(){
+  const sb = document.querySelector('.sidebar');
+  const ov = document.getElementById('mob-overlay');
+  const ham = document.getElementById('mob-ham');
+  const isOpen = sb.classList.contains('mob-open');
+  if(isOpen){ closeMobileSidebar(); }
+  else {
+    sb.classList.add('mob-open');
+    sb.classList.remove('collapsed');
+    ov.classList.add('open');
+    ham.classList.add('open');
+  }
+}
+
+function closeMobileSidebar(){
+  document.querySelector('.sidebar').classList.remove('mob-open');
+  document.getElementById('mob-overlay').classList.remove('open');
+  document.getElementById('mob-ham').classList.remove('open');
+}
+
+// Auto-close mobile sidebar when a month or page is selected
+const _origSelectMonth = selectMonth;
+selectMonth = function(m){
+  _origSelectMonth(m);
+  if(window.innerWidth <= 768) closeMobileSidebar();
+};
+const _origShowPage = showPage;
+showPage = function(id){
+  _origShowPage(id);
+  if(window.innerWidth <= 768) closeMobileSidebar();
+};
+</script>
+</body>
+</html>
